@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Birthday Surprise</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Great+Vibes&family=Caveat:wght@700&family=Rock+Salt&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background-color: #000000;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .birthday-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 1s ease;
+            z-index: 30;
+        }
+        .final-text {
+            position: absolute;
+            top: 10%;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            opacity: 0;
+            z-index: 35;
+            transition: all 1s ease;
+        }
+        .names-container {
+            position: absolute;
+            top: 35%;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            opacity: 0;
+            z-index: 35;
+        }
+        .celebrate-btn {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 15px 30px;
+            font-size: 1.5rem;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(45deg, #FF6B6B, #4ECDC4);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+            opacity: 0;
+            display: none;
+            z-index: 50;
+        }
+        .celebrate-btn.show { display: block; opacity: 1; }
+        .celebrate-btn:hover {
+            transform: translateX(-50%) scale(1.05);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+        }
+        .cake-animation-container {
+            position: absolute;
+            top: 60%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 45;
+            opacity: 0;
+            cursor: pointer;
+        }
+        .falling-cake {
+            position: relative;
+            width: 200px;
+            height: 150px;
+        }
+        .cake-layer {
+            position: absolute;
+            border-radius: 10px 10px 0 0;
+            transition: all 0.8s cubic-bezier(0.68, -0.6, 0.32, 1.6); /* Bouncier effect */
+            transform: translateY(-150px);
+            opacity: 0;
+            background: linear-gradient(45deg, #FFF8DC, #FFEBCD, #F5F5DC);
+            box-shadow: inset 0 -5px 10px rgba(139, 69, 19, 0.2);
+        }
+        .layer-1 { width: 180px; height: 40px; bottom: 0; left: 10px; z-index: 1; }
+        .layer-2 { width: 160px; height: 35px; bottom: 40px; left: 20px; z-index: 2; }
+        .layer-3 { width: 140px; height: 25px; bottom: 75px; left: 30px; z-index: 3; }
+        .sprinkle {
+            position: absolute;
+            width: 4px;
+            height: 8px;
+            border-radius: 2px;
+            z-index: 4;
+            opacity: 0;
+            transition: all 0.5s ease 0.8s;
+        }
+        .falling-candle {
+            position: absolute;
+            width: 6px;
+            height: 25px;
+            background: linear-gradient(to top, #FFD700, #FFA500);
+            border-radius: 2px;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            opacity: 0;
+            z-index: 5;
+            transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) 1.6s;
+        }
+        .candle-flame {
+            position: absolute;
+            bottom: 125px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 12px;
+            height: 15px;
+            background: radial-gradient(circle, #FFD700, #FF4500);
+            border-radius: 50% 50% 20% 20%;
+            opacity: 0;
+            z-index: 6;
+            transition: opacity 0.5s ease, transform 0.3s ease-out;
+        }
+        .candle-flame.lit {
+            opacity: 1;
+            animation: flicker 0.8s infinite alternate;
+        }
+        .wish-cloud {
+            position: absolute;
+            bottom: 140px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.95);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-family: 'Comic Sans MS', cursive;
+            font-size: 14px;
+            color: #333;
+            opacity: 0;
+            z-index: 7;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            white-space: nowrap;
+            transition: opacity 0.5s ease;
+            text-align: center;
+        }
+        .wish-cloud::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 8px solid transparent;
+            border-right: 8px solid transparent;
+            border-top: 8px solid rgba(255, 255, 255, 0.95);
+        }
+        .click-me {
+            font-size: 10px;
+            color: #666;
+            margin-top: 2px;
+            display: block;
+        }
+        .line { display: flex; margin-bottom: 8px; }
+        .letter, .final-letter {
+            font-size: 2.8rem;
+            font-weight: 300;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0 3px;
+            text-shadow: 0 0 4px currentColor;
+            opacity: 0;
+            transform: scale(0);
+            transition: all 0.5s ease;
+            letter-spacing: 1px;
+        }
+        .letter { position: relative; }
+        .name {
+            font-size: 3.5rem;
+            text-shadow: 0 0 8px currentColor;
+            opacity: 0;
+            transform: scale(0);
+            transition: all 0.8s ease;
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            white-space: nowrap;
+        }
+        .name.dear { font-family: 'Times New Roman', serif; color: #B8E0D2; }
+        .name.sweetu { font-family: 'Dancing Script', cursive; font-weight: 700; color: #FFB7C5; }
+        .name.babygirl { font-family: 'Comic Sans MS', cursive; color: #C9A0DC; }
+        .name.madamji { font-family: 'Georgia', serif; color: #E6D7A8; font-style: italic; }
+        .name.kavu { font-family: 'Great Vibes', cursive; color: #87CEEB; }
+        .name.girlfriend { font-family: 'Caveat', cursive; font-weight: 700; color: #F0E68C; }
+        .name.kavya { font-family: 'Rock Salt', cursive; color: #98FB98; transition: all 1s ease; }
+        .balloon {
+            position: absolute;
+            width: 28px;
+            height: 36px;
+            border-radius: 50%;
+            top: -45px;
+            left: 50%;
+            transform: translateX(-50%) scale(0);
+            opacity: 0;
+            z-index: 25;
+            background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.8) 0%, transparent 50%);
+            box-shadow: inset -3px -3px 8px rgba(0,0,0,0.2);
+            transition: all 0.5s ease;
+        }
+        .balloon-string {
+            position: absolute;
+            width: 1px;
+            height: 40px;
+            background: linear-gradient(to bottom, rgba(255,255,255,0.8), rgba(255,255,255,0.3));
+            top: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+            z-index: 24;
+        }
+        .burst {
+            position: absolute;
+            opacity: 0;
+            animation: burst 0.8s ease-out forwards;
+            z-index: 20;
+        }
+        .spark {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            animation: spark-fall 1.5s ease-out forwards;
+        }
+        /* Animations */
+        @keyframes burst {
+            0% { opacity: 1; transform: scale(0); }
+            50% { opacity: 1; transform: scale(1); }
+            100% { opacity: 0; transform: scale(1.2); }
+        }
+        @keyframes spark-fall {
+            0% { transform: translate(0, 0) scale(1); opacity: 1; }
+            100% { transform: translate(var(--spark-x), var(--spark-y)) scale(0); opacity: 0; }
+        }
+        @keyframes float-to-top {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-80vh) rotate(-2deg); opacity: 1; }
+        }
+        @keyframes disappear {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            80% { opacity: 1; transform: translateY(-80vh) scale(1); }
+            100% { opacity: 0; transform: translateY(-80vh) scale(0); }
+        }
+        @keyframes balloon-float {
+            0% { transform: translateX(-50%) translateY(0) rotate(0deg); }
+            50% { transform: translateX(-50%) translateY(-4px) rotate(3deg); }
+            100% { transform: translateX(-50%) translateY(0) rotate(-2deg); }
+        }
+        @keyframes final-appear {
+            0% { opacity: 0; transform: scale(0); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        @keyframes name-appear {
+            0% { opacity: 0; transform: translateX(-50%) scale(0); }
+            50% { opacity: 1; transform: translateX(-50%) scale(1.1); }
+            100% { opacity: 1; transform: translateX(-50%) scale(1); }
+        }
+        @keyframes name-disappear {
+            0% { opacity: 1; transform: translateX(-50%) scale(1); }
+            100% { opacity: 0; transform: translateX(-50%) scale(0); }
+        }
+        /* Letter Button */
+        .letter-btn {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(45deg, #ff8e53, #FF6B6B);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+            opacity: 0;
+            display: none; /* Initially hidden */
+            z-index: 80;
+        }
+        .letter-btn.show {
+            display: block;
+            opacity: 1;
+        }
+        .letter-btn:hover {
+            transform: translateX(-50%) scale(1.05);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+        }
+        /* Letter Scroll */
+        .scroll-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 70;
+            opacity: 0;
+            display: none;
+        }
+        .scroll-container.show {
+            display: block;
+            opacity: 1;
+            animation: scrollContainerAppear 0.5s ease-out forwards;
+        }
+        .scroll-paper {
+            position: relative;
+            background: linear-gradient(to bottom, #f9f3e9, #f5e8d0);
+            padding: 40px 30px;
+            border-radius: 5px;
+            max-width: 500px;
+            width: 90vw;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            border: 2px solid #d4b78c;
+            /* New styles for unrolling animation */
+            height: 40px;
+            overflow: hidden;
+        }
+        .scroll-paper.unrolling {
+            animation: unrollPaper 1s ease-out 0.3s forwards;
+        }
+        .scroll-paper::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 40px;
+            background: linear-gradient(to bottom, #8B4513, #A0522D);
+            border-radius: 5px 5px 0 0;
+        }
+        .scroll-roll {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 30px;
+            background: linear-gradient(45deg, #8B4513, #A0522D);
+            border-radius: 15px;
+            z-index: 2;
+        }
+        .red-thread {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 60px;
+            background: linear-gradient(to bottom, #ff0000, #cc0000);
+            border-radius: 2px;
+            z-index: 3;
+            transition: all 0.8s ease;
+            cursor: pointer;
+            opacity: 1;
+        }
+        .thread-knot {
+            position: absolute;
+            top: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 12px;
+            height: 12px;
+            background: #ff0000;
+            border-radius: 50%;
+            z-index: 4;
+            cursor: pointer;
+            box-shadow: 0 0 5px rgba(255, 0, 0, 0.5);
+        }
+        .thread-loop {
+            position: absolute;
+            top: 5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 15px;
+            border: 2px solid #ff0000;
+            border-radius: 50%;
+            z-index: 3;
+            transition: all 0.8s ease;
+        }
+        .letter-content {
+            font-family: 'Caveat', cursive;
+            font-size: 1.4rem;
+            line-height: 1.6;
+            color: #333;
+            text-align: left;
+            margin-top: 20px;
+            opacity: 0; /* Hide initially */
+            transition: opacity 0.5s ease 0.5s;
+            padding: 0 10px;
+        }
+        .letter-content.show { opacity: 1; }
+        .scroll-close {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: white;
+            z-index: 5;
+        }
+        .click-instruction {
+            position: absolute;
+            top: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: black;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 0.9rem;
+            text-align: center;
+            opacity: 0.8;
+        }
+        @keyframes flicker {
+            0% { transform: translateX(-50%) scale(1); opacity: 1; }
+            50% { transform: translateX(-50%) scale(1.1); opacity: 0.9; }
+            100% { transform: translateX(-50%) scale(0.95); opacity: 1; }
+        }
+        @keyframes scrollContainerAppear {
+            0% { transform: translate(-50%, -50%) scale(0.8); opacity: 0; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+        @keyframes unrollPaper {
+            from {
+                height: 40px;
+            }
+            to {
+                height: 70vh;
+            }
+        }
+        /* Custom Scrollbar */
+        .scroll-paper::-webkit-scrollbar {
+            width: 8px;
+        }
+        .scroll-paper::-webkit-scrollbar-track {
+            background: #f5e8d0;
+            border-radius: 4px;
+        }
+        .scroll-paper::-webkit-scrollbar-thumb {
+            background-color: #d4b78c;
+            border-radius: 4px;
+            border: 2px solid #f5e8d0;
+        }
+        .scroll-paper::-webkit-scrollbar-thumb:hover {
+            background-color: #b89b74;
+        }
+    </style>
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://aistudiocdn.com/react@^19.2.0",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
+    "react/": "https://aistudiocdn.com/react@^19.2.0/",
+    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.28.0"
+  }
+}
+</script>
+</head>
+<body>
+    <!-- Birthday Text -->
+    <div class="birthday-text" id="birthdayText">
+        <div class="line" id="line1"></div>
+        <div class="line" id="line2"></div>
+    </div>
+    <!-- Final Text at Top -->
+    <div class="final-text" id="finalText">
+        <div class="line" id="finalLine1"></div>
+        <div class="line" id="finalLine2"></div>
+    </div>
+    <!-- Names Container -->
+    <div class="names-container" id="namesContainer"></div>
+    <!-- Celebrate Button -->
+    <button class="celebrate-btn" id="celebrateBtn">Let's Celebrate 🎉</button>
+    <!-- Cake Animation -->
+    <div class="cake-animation-container" id="cakeAnimation">
+        <div class="falling-cake">
+            <div class="cake-layer layer-1"></div>
+            <div class="cake-layer layer-2"></div>
+            <div class="cake-layer layer-3"></div>
+            <!-- Sprinkles will be added dynamically -->
+            <div class="falling-candle"></div>
+            <div class="candle-flame"></div>
+            <div class="wish-cloud">
+                Click to light the candle!
+                <span class="click-me">Click me</span>
+            </div>
+        </div>
+    </div>
+    <!-- Letter Button -->
+    <button class="letter-btn" id="letterBtn">A Special Letter For You 💌</button>
+    <!-- Scroll Container with Red Thread (Letter) -->
+    <div class="scroll-container" id="scrollContainer">
+        <div class="scroll-roll"></div>
+        <div class="red-thread" id="redThread"></div>
+        <div class="thread-knot" id="threadKnot"></div>
+        <div class="thread-loop" id="threadLoop"></div>
+        <div class="scroll-paper">
+            <button class="scroll-close" id="scrollClose">×</button>
+            <div class="letter-content" id="scrollLetterContent">
+                My dearest Kavya,<br><br>
+                A very happy birthday to you! 🎂❤️<br><br>
+                I am not really good at this — but hey, till today I had never built a website like this either... so I guess there is no harm in trying!<br><br>
+                First of all, thank you — for coming into my life and making me feel loved again. What I feel for you, and how much I value you, it can not really be expressed in just words.<br><br>
+                It all started with a random chat, a simple message… and now, somehow, you have become my whole world. You are the reason I smile at my phone like an idiot, the reason I wake up with purpose, eat healthy, and actually look forward to my days.<br><br>
+                Before we started talking, I thought I was in my “dont want anyone near me” phase — and then… YOU happened. You made me believe in love again.<br><br>
+                These past few days, when we did not get to talk much, I realized just how deeply you have become a part of my life. The space you hold in my heart cant be replaced.<br><br>
+                Funny how we started as strangers, and somewhere along the way, you became my favorite person — my comfort, my calm, and my everything.<br> 
+                And maybe thats why the thought of ever becoming strangers again scares me the most.<br><br>
+                But for now, I just want you to have a very happy birthday — stay healthy, stay safe Kavya, my calm between the chaos!!! ❤️ <br> 
+                I love you... in every universe ❤️
+            </div>
+        </div>
+        <div class="click-instruction" id="clickInstruction">Click the red thread to untie the scroll</div>
+    </div>
+    <script>
+        let fireworksActive = true;
+        let balloonsActive = false;
+        let celebrationStarted = false;
+        let cakeClicked = false;
+        let flameLit = false;
+        let threadClicks = 0;
+        const maxThreadClicks = 3;
+        // Create the birthday text with specific colors
+        function createBirthdayText() {
+            const line1 = document.getElementById('line1');
+            const line2 = document.getElementById('line2');
+            // HAPPY colors - toned down versions
+            const happyColors = [
+                '#D8D8F0', '#E8A8B8', '#E69500', '#E6C700', '#9EDF2F'
+            ];
+            // BIRTHDAY! colors - toned down versions
+            const birthdayColors = [
+                '#7A25D2', '#8365CB', '#D8D8F0', '#C8AFD8', '#E69500', '#E6C700', '#9EDF2F', '#E6C700', '#E6C700'
+            ];
+            'HAPPY'.split('').forEach((letter, index) => {
+                const span = document.createElement('span');
+                span.className = 'letter';
+                span.textContent = letter;
+                span.style.color = happyColors[index];
+                span.id = 'letter-happy-' + index;
+                line1.appendChild(span);
+            });
+            'BIRTHDAY!'.split('').forEach((letter, index) => {
+                const span = document.createElement('span');
+                span.className = 'letter';
+                span.textContent = letter;
+                span.style.color = birthdayColors[index];
+                span.id = 'letter-birthday-' + index;
+                line2.appendChild(span);
+            });
+        }
+        // Create final text at top
+        function createFinalText() {
+            const finalLine1 = document.getElementById('finalLine1');
+            const finalLine2 = document.getElementById('finalLine2');
+            const happyColors = [
+                '#D8D8F0', '#E8A8B8', '#E69500', '#E6C700', '#9EDF2F'
+            ];
+            const birthdayColors = [
+                '#7A25D2', '#8365CB', '#D8D8F0', '#C8AFD8', '#E69500', '#E6C700', '#9EDF2F', '#E6C700'
+            ];
+            'HAPPY'.split('').forEach((letter, index) => {
+                const span = document.createElement('span');
+                span.className = 'final-letter';
+                span.textContent = letter;
+                span.style.color = happyColors[index];
+                finalLine1.appendChild(span);
+            });
+            'BIRTHDAY'.split('').forEach((letter, index) => {
+                const span = document.createElement('span');
+                span.className = 'final-letter';
+                span.textContent = letter;
+                span.style.color = birthdayColors[index];
+                finalLine2.appendChild(span);
+            });
+        }
+        // Create birthday sprinkles
+        function createSprinkles() {
+            const cakeContainer = document.querySelector('.falling-cake');
+            const sprinkleColors = ['#FF6B6B', '#4ECDC4', '#FFD166', '#6B48FF', '#FF8E53', '#06D6A0'];
+            const layers = [
+                { width: 140, height: 25, bottom: 75, left: 30 }, // Layer 3 (top)
+                { width: 160, height: 35, bottom: 40, left: 20 }, // Layer 2
+                { width: 180, height: 40, bottom: 0, left: 10 }   // Layer 1
+            ];
+            const containerHeight = 150;
+
+            for (let i = 0; i < 60; i++) {
+                const sprinkle = document.createElement('div');
+                sprinkle.className = 'sprinkle';
+
+                const targetLayerIndex = Math.floor(Math.random() * 3);
+                const targetLayer = layers[targetLayerIndex];
+                
+                const top = (containerHeight - targetLayer.bottom - (Math.random() * targetLayer.height));
+                const left = targetLayer.left + (Math.random() * targetLayer.width);
+                
+                sprinkle.style.left = left + 'px';
+                sprinkle.style.top = top + 'px';
+                sprinkle.style.backgroundColor = sprinkleColors[Math.floor(Math.random() * sprinkleColors.length)];
+                sprinkle.style.transform = `rotate(${Math.random() * 360}deg)`;
+                cakeContainer.appendChild(sprinkle);
+            }
+        }
+        // Show names one by one
+        function showNames() {
+            const namesContainer = document.getElementById('namesContainer');
+            const names = [
+                { text: 'Dear', className: 'dear' },
+                { text: 'Sweetu', className: 'sweetu' },
+                { text: 'Babygirl', className: 'babygirl' },
+                { text: 'Madam ji', className: 'madamji' },
+                { text: 'Kavu', className: 'kavu' },
+                { text: 'Girlfriend', className: 'girlfriend' },
+                { text: 'Kavya', className: 'kavya' }
+            ];
+            namesContainer.style.opacity = 1;
+            names.forEach((name, index) => {
+                setTimeout(() => {
+                    const previousName = namesContainer.querySelector('.name');
+                    if (previousName) {
+                        previousName.style.animation = 'name-disappear 0.5s ease-out forwards';
+                        setTimeout(() => {
+                            if (previousName.parentNode) {
+                                previousName.remove();
+                            }
+                        }, 500);
+                    }
+                    const nameElement = document.createElement('div');
+                    nameElement.className = `name ${name.className}`;
+                    nameElement.textContent = name.text;
+                    nameElement.style.animation = 'name-appear 0.8s ease-out forwards';
+                    namesContainer.appendChild(nameElement);
+                    if (name.text === 'Kavya') {
+                        setTimeout(() => {
+                            document.getElementById('celebrateBtn').classList.add('show');
+                        }, 1000);
+                    }
+                }, index * 1500);
+            });
+        }
+        // Show final text at top
+        function showFinalText() {
+            const finalText = document.getElementById('finalText');
+            const finalLetters = document.querySelectorAll('.final-letter');
+            finalText.style.opacity = 1;
+            finalLetters.forEach((letter, index) => {
+                setTimeout(() => {
+                    letter.style.opacity = 1;
+                    letter.style.transform = 'scale(1)';
+                    letter.style.animation = 'final-appear 0.5s ease-out forwards';
+                }, index * 100);
+            });
+            setTimeout(showNames, 3000);
+        }
+        // Start celebration animation
+        function startCelebration() {
+            if (celebrationStarted) return;
+            celebrationStarted = true;
+            const celebrateBtn = document.getElementById('celebrateBtn');
+            const finalText = document.getElementById('finalText');
+            const cakeAnimation = document.getElementById('cakeAnimation');
+            const kavyaName = document.querySelector('.name.kavya');
+            celebrateBtn.classList.remove('show');
+            finalText.style.top = '5%';
+            const lines = finalText.querySelectorAll('.line');
+            lines[0].style.marginBottom = '4px';
+            lines[1].style.marginBottom = '4px';
+            if (kavyaName) {
+                kavyaName.style.top = '-120px';
+            }
+            createSprinkles();
+            cakeAnimation.style.opacity = '1';
+            const layers = document.querySelectorAll('.cake-layer');
+            layers.forEach((layer, index) => {
+                setTimeout(() => {
+                    layer.style.transform = 'translateY(0)';
+                    layer.style.opacity = '1';
+                }, index * 200);
+            });
+            setTimeout(() => {
+                const sprinkles = document.querySelectorAll('.sprinkle');
+                sprinkles.forEach(sprinkle => {
+                    sprinkle.style.opacity = '1';
+                });
+            }, 800);
+            setTimeout(() => {
+                const candle = document.querySelector('.falling-candle');
+                candle.style.transform = 'translateX(-50%) translateY(0)';
+                candle.style.opacity = '1';
+            }, 1600);
+             setTimeout(() => {
+                const wishCloud = document.querySelector('.wish-cloud');
+                wishCloud.style.opacity = '1';
+            }, 2400);
+        }
+        // Handle cake click
+        function handleCakeClick() {
+            const flame = document.querySelector('.candle-flame');
+            const wishCloud = document.querySelector('.wish-cloud');
+
+            if (!flameLit) {
+                // First click: light the candle
+                flameLit = true;
+                flame.classList.add('lit');
+                wishCloud.innerHTML = `Make a wish! <span class="click-me">Click to blow out!</span>`;
+            } else {
+                // Second click: blow out the candle
+                if (cakeClicked) return;
+                cakeClicked = true;
+
+                const candle = document.querySelector('.falling-candle');
+                
+                // Puff animation and extinguish flame
+                flame.classList.remove('lit');
+                flame.style.transition = 'transform 0.3s ease-out, opacity 0.3s ease-out';
+                flame.style.transform = 'translateX(-50%) scale(1.5)';
+                flame.style.opacity = '0';
+
+                setTimeout(() => {
+                    wishCloud.style.opacity = '0';
+                    candle.style.opacity = '0';
+                }, 150);
+
+                setTimeout(() => {
+                    document.getElementById('letterBtn').classList.add('show');
+                }, 800);
+            }
+        }
+        // Show scroll with thread (letter)
+        function showScroll() {
+            const scrollContainer = document.getElementById('scrollContainer');
+            const scrollPaper = document.querySelector('.scroll-paper');
+            scrollContainer.classList.add('show');
+            threadClicks = 0;
+            resetThread();
+            scrollPaper.classList.remove('unrolling'); // Ensure it's reset
+        }
+        // Hide scroll
+        function hideScroll() {
+            const scrollContainer = document.getElementById('scrollContainer');
+            const scrollPaper = document.querySelector('.scroll-paper');
+            const finalText = document.getElementById('finalText');
+            const namesContainer = document.getElementById('namesContainer');
+
+            // Hide the scroll
+            scrollContainer.classList.remove('show');
+            scrollPaper.style.overflowY = 'hidden'; // Reset on hide
+            scrollPaper.classList.remove('unrolling'); // Add this for robustness
+
+            // Move text to a final, centered position so it's "nicely visible"
+            finalText.style.transition = 'top 1s ease';
+            namesContainer.style.transition = 'top 1s ease';
+            finalText.style.top = '35%';
+            namesContainer.style.top = '50%';
+        }
+        // Reset thread to initial state
+        function resetThread() {
+            const thread = document.getElementById('redThread');
+            const loop = document.getElementById('threadLoop');
+            const letterContent = document.getElementById('scrollLetterContent');
+            const instruction = document.getElementById('clickInstruction');
+            thread.style.height = '60px';
+            loop.style.transform = 'translateX(-50%) scaleY(1)';
+            letterContent.classList.remove('show');
+            instruction.textContent = 'Click the red thread to untie the scroll';
+            instruction.style.opacity = '0.8';
+        }
+        // Handle thread click to slowly untie
+        function handleThreadClick() {
+            if (threadClicks >= maxThreadClicks) return;
+            threadClicks++;
+            const thread = document.getElementById('redThread');
+            const loop = document.getElementById('threadLoop');
+            const instruction = document.getElementById('clickInstruction');
+            const progress = threadClicks / maxThreadClicks;
+            const newHeight = 60 - (progress * 40);
+            const loopScale = 1 + (progress * 1);
+            thread.style.height = newHeight + 'px';
+            loop.style.transform = `translateX(-50%) scaleY(${loopScale})`;
+            thread.style.transition = 'all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
+            if (threadClicks < maxThreadClicks) {
+                instruction.textContent = `Keep clicking! (${threadClicks}/${maxThreadClicks})`;
+            } else {
+                instruction.textContent = 'Scroll opened!';
+                const scrollPaper = document.querySelector('.scroll-paper');
+                scrollPaper.classList.add('unrolling'); // <-- Add unrolling class to trigger animation
+
+                // After unroll animation completes, show content and enable scrolling
+                setTimeout(() => {
+                    document.getElementById('scrollLetterContent').classList.add('show');
+                    instruction.style.opacity = '0';
+                    scrollPaper.style.overflowY = 'auto'; // <-- Make scrollable after animation
+                }, 1300); // Wait for animation to finish (1s anim + 0.3s delay)
+            }
+        }
+        // Show the birthday text with animation
+        function showBirthdayText() {
+            const birthdayText = document.getElementById('birthdayText');
+            const letters = document.querySelectorAll('.letter');
+            birthdayText.style.opacity = 1;
+            letters.forEach((letter, index) => {
+                setTimeout(() => {
+                    letter.style.opacity = 1;
+                    letter.style.transform = 'scale(1)';
+                }, index * 100 + 500);
+            });
+            setTimeout(() => {
+                fireworksActive = false;
+                setTimeout(startBalloons, 1000);
+            }, 3000);
+        }
+        // Add balloons and make letters float up
+        function startBalloons() {
+            balloonsActive = true;
+            const letters = document.querySelectorAll('.letter');
+            const balloonColors = ['#FF8A8A', '#6EDB8C', '#FFE066', '#C8C8F0'];
+            letters.forEach((letter, index) => {
+                const randomDelay = Math.random() * 2000;
+                setTimeout(() => {
+                    const balloon = document.createElement('div');
+                    balloon.className = 'balloon';
+                    const balloonColor = balloonColors[Math.floor(Math.random() * balloonColors.length)];
+                    balloon.style.backgroundColor = balloonColor;
+                    const string = document.createElement('div');
+                    string.className = 'balloon-string';
+                    letter.appendChild(balloon);
+                    letter.appendChild(string);
+                    setTimeout(() => {
+                        balloon.style.opacity = 1;
+                        balloon.style.transform = 'translateX(-50%) scale(1)';
+                        balloon.style.animation = 'balloon-float 2s ease-in-out infinite';
+                        string.style.opacity = 1;
+                    }, 100);
+                    setTimeout(() => {
+                        if (letter.textContent === '!') {
+                            letter.style.animation = 'disappear 4s ease-in-out forwards';
+                        } else {
+                            letter.style.animation = 'float-to-top 4s ease-in-out forwards';
+                            setTimeout(() => {
+                                letter.style.transform = 'translateY(-80vh) rotate(-2deg)';
+                                letter.style.opacity = '1';
+                            }, 4000);
+                        }
+                        letter.style.opacity = 1;
+                    }, 800);
+                }, randomDelay);
+            });
+            setTimeout(() => {
+                createFinalText();
+                showFinalText();
+            }, 6000);
+        }
+        function createBurst() {
+            if (!fireworksActive) return;
+            const burst = document.createElement('div');
+            burst.className = 'burst';
+            const x = Math.random() * window.innerWidth;
+            const y = Math.random() * window.innerHeight;
+            burst.style.left = x + 'px';
+            burst.style.top = y + 'px';
+            const sparkCount = 25;
+            for (let i = 0; i < sparkCount; i++) {
+                const spark = document.createElement('div');
+                spark.className = 'spark';
+                const colors = ['#ff4081', '#4caf50', '#2196f3', '#ffeb3b', '#9c27b0', '#ff9800'];
+                spark.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                const angle = (i / sparkCount) * Math.PI * 2;
+                const distance = 80 + Math.random() * 80;
+                const sparkX = Math.cos(angle) * distance;
+                const sparkY = Math.sin(angle) * distance;
+                spark.style.setProperty('--spark-x', sparkX + 'px');
+                spark.style.setProperty('--spark-y', sparkY + 'px');
+                const size = 2 + Math.random() * 6;
+                spark.style.width = size + 'px';
+                spark.style.height = size + 'px';
+                burst.appendChild(spark);
+            }
+            document.body.appendChild(burst);
+            setTimeout(() => {
+                if (burst.parentNode) {
+                    burst.remove();
+                }
+            }, 1500);
+        }
+        // Create random bursts
+        function startFireworks() {
+            createBirthdayText();
+            for (let i = 0; i < 8; i++) {
+                setTimeout(() => createBurst(), i * 300);
+            }
+            setTimeout(showBirthdayText, 2500);
+            const burstInterval = setInterval(() => {
+                if (fireworksActive) {
+                    createBurst();
+                } else {
+                    clearInterval(burstInterval);
+                }
+            }, 400);
+        }
+        // Event listeners
+        document.getElementById('celebrateBtn').addEventListener('click', startCelebration);
+        document.getElementById('cakeAnimation').addEventListener('click', handleCakeClick);
+        document.getElementById('scrollClose').addEventListener('click', hideScroll);
+        document.getElementById('threadKnot').addEventListener('click', handleThreadClick);
+        document.getElementById('redThread').addEventListener('click', handleThreadClick);
+        document.getElementById('letterBtn').addEventListener('click', () => {
+            document.getElementById('letterBtn').classList.remove('show');
+            
+            // Disappear cake
+            const cakeAnimation = document.getElementById('cakeAnimation');
+            cakeAnimation.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+            cakeAnimation.style.opacity = '0';
+            cakeAnimation.style.transform = 'translate(-50%, -50%) scale(0.8)';
+            
+            // Move text up
+            const finalText = document.getElementById('finalText');
+            const namesContainer = document.getElementById('namesContainer');
+            const kavyaName = document.querySelector('.name.kavya');
+            
+            finalText.style.transition = 'top 1s ease';
+            namesContainer.style.transition = 'top 1s ease';
+            if (kavyaName) kavyaName.style.transition = 'top 1s ease';
+
+            finalText.style.top = '15%';
+            namesContainer.style.top = '30%';
+            if (kavyaName) kavyaName.style.top = '0px';
+            
+            // Show scroll on top of everything
+            showScroll();
+        });
+        window.addEventListener('load', startFireworks);
+    </script>
+</body>
+</html>
